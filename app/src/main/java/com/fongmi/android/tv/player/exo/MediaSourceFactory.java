@@ -93,7 +93,11 @@ public class MediaSourceFactory implements MediaSource.Factory {
     }
 
     private DataSource.Factory getDataSourceFactory() {
-        if (dataSourceFactory == null) dataSourceFactory = getCacheDataSource(new DefaultDataSource.Factory(App.get(), getHttpDataSourceFactory()));
+        if (dataSourceFactory == null) {
+            // 在线采集流不挂本地读缓存：规避 SimpleCache metadata 状态异常导致的 Source error，同时减少磁盘开销。
+            DataSource.Factory upstream = new DefaultDataSource.Factory(App.get(), getHttpDataSourceFactory());
+            dataSourceFactory = new HttpEofRecoveryDataSource.Factory(upstream);
+        }
         return dataSourceFactory;
     }
 
