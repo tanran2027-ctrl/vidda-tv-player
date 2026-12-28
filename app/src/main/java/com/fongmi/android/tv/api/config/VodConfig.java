@@ -20,6 +20,7 @@ import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
+import com.github.catvod.utils.Asset;
 import com.github.catvod.utils.Json;
 import com.google.gson.JsonObject;
 
@@ -117,7 +118,14 @@ public class VodConfig extends BaseConfig {
 
     @Override
     protected void load(Config config) throws Throwable {
-        String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
+        String url = config.getUrl();
+        String json;
+        if ("assets".equals(UrlUtil.scheme(url))) {
+            json = Asset.read(UrlUtil.path(url));
+            if (TextUtils.isEmpty(json)) throw new Exception("内置点播配置缺失: " + url);
+        } else {
+            json = Decoder.getJson(UrlUtil.convert(url), TAG);
+        }
         checkJson(config, Json.parse(json).getAsJsonObject());
     }
 

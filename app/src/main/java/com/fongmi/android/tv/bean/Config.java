@@ -22,8 +22,8 @@ import java.util.List;
 @Entity(indices = @Index(value = {"url", "type"}, unique = true))
 public class Config {
 
-    // 默认点播配置（托管在自有 Pages 副本，失效后可在设置里手动更换）
-    public static final String DEFAULT_VOD_CONFIG_URL = "https://vidda-tv-ranking.pages.dev/data/vod-config.json";
+    // 默认点播配置内置在安装包 assets，离线可用；失效后可在设置里手动更换订阅地址
+    public static final String DEFAULT_VOD_CONFIG_URL = "assets://vod-config.json";
 
     @PrimaryKey(autoGenerate = true)
     @SerializedName("id")
