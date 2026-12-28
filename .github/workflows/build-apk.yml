@@ -51,8 +51,11 @@ jobs:
       - name: Build leanback full arm64 debug APK
         run: ./gradlew :app:assembleLeanbackFullArm64_v8aDebug --no-daemon --stacktrace
 
+      - name: List produced APKs
+        run: find app/build/outputs -name "*.apk" -ls
+
       - name: Upload TV APK
         uses: actions/upload-artifact@v4
         with:
           name: ViddaPlayer-TV-arm64
-          path: app/build/outputs/apk/leanback/full/arm64_v8a/debug/*.apk
+          path: app/build/outputs/apk/**/*.apk
