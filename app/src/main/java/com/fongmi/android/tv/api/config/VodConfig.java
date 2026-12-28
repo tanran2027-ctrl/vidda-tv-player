@@ -20,7 +20,6 @@ import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;
 import com.github.catvod.bean.Proxy;
-import com.github.catvod.utils.Asset;
 import com.github.catvod.utils.Json;
 import com.google.gson.JsonObject;
 
@@ -121,12 +120,22 @@ public class VodConfig extends BaseConfig {
         String url = config.getUrl();
         String json;
         if ("assets".equals(UrlUtil.scheme(url))) {
-            json = Asset.read(UrlUtil.path(url));
+            json = readAsset(url.substring("assets://".length()));
             if (TextUtils.isEmpty(json)) throw new Exception("内置点播配置缺失: " + url);
         } else {
             json = Decoder.getJson(UrlUtil.convert(url), TAG);
         }
         checkJson(config, Json.parse(json).getAsJsonObject());
+    }
+
+    private static String readAsset(String name) throws Exception {
+        java.io.InputStream in = App.get().getAssets().open(name);
+        try (java.io.InputStream stream = in; java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = stream.read(buf)) != -1) bos.write(buf, 0, n);
+            return new String(bos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     @Override
