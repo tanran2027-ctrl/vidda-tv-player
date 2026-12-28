@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build leanback TV APK
+    name: Build leanback lite TV APK
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -33,23 +33,13 @@ jobs:
       - name: Write local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-      # Chaquopy v17 需要主机 Python 3.10
-      - name: Set up host Python 3.10
+      - name: Expose python3.10 for Chaquopy (full only; lite 不使用)
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
 
-      - name: Expose python3.10 for Chaquopy
-        run: |
-          PYTHON_DIR="$(dirname "$(command -v python)")"
-          command -v python3.10 >/dev/null || ln -sf "$(command -v python)" "$PYTHON_DIR/python3.10"
-          python3.10 --version
-
       - name: Make gradlew executable
         run: chmod +x gradlew
-
-      - name: Build leanback full arm64 debug APK
-        run: ./gradlew :app:assembleLeanbackFullArm64_v8aDebug --no-daemon --stacktrace
 
       - name: Build leanback lite arm64 debug APK
         run: ./gradlew :app:assembleLeanbackLiteArm64_v8aDebug --no-daemon --stacktrace
@@ -57,8 +47,44 @@ jobs:
       - name: List produced APKs
         run: find app/build/outputs -name "*.apk" -ls
 
-      - name: Upload TV APK
+      - name: Prepare release assets and manifest
+        run: |
+          mkdir -p release
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          echo "APK=$APK"
+          cp "$APK" release/leanback-lite-arm64_v8a.apk
+          VERSION_NAME=$(grep -E 'versionName' app/build.gradle | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -E 'versionCode' app/build.gradle | head -1 | sed -E 's/[^0-9]//g')
+          SIZE=$(stat -c%s release/leanback-lite-arm64_v8a.apk)
+          SHA=$(sha256sum release/leanback-lite-arm64_v8a.apk | awk '{print $1}')
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          cat > release/leanback-lite-arm64_v8a.json <<EOF
+          {
+            "name": "坦然影视TV",
+            "versionName": "$VERSION_NAME",
+            "code": $VERSION_CODE,
+            "desc": "最新版本",
+            "apk": "leanback-lite-arm64_v8a.apk",
+            "size": $SIZE,
+            "sha256": "$SHA",
+            "cnb": false
+          }
+          EOF
+          echo "=== manifest ==="; cat release/leanback-lite-arm64_v8a.json
+          ls -la release/
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}
+          name: 坦然影视TV v${{ env.VERSION_NAME }}
+          files: |
+            release/leanback-lite-arm64_v8a.apk
+            release/leanback-lite-arm64_v8a.json
+
+      - name: Upload TV APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ViddaPlayer-TV-arm64
-          path: app/build/outputs/apk/**/*.apk
+          name: ViddaPlayer-TV-lite-arm64
+          path: release/leanback-lite-arm64_v8a.apk

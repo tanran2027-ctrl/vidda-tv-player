@@ -50,8 +50,8 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
     // GitHub serves assets under /releases/latest/download/ and answers 404 on
     // /releases/latest/<file> — which is what this class used to build, leaving the
     // GitHub route dead and silently covered by the mirrors.
-    private static final String GITHUB_RELEASE = "https://github.com/motao123/webtv/releases/latest";
-    private static final String CNB_RELEASE = "https://cnb.cool/code_free/webtv/-/git/raw/main/apk";
+    private static final String GITHUB_RELEASE = "https://github.com/tanran2027-ctrl/vidda-tv-player/releases/latest";
+    private static final String CNB_RELEASE = "";
     // A dead route is much rarer than a transient network error: retry the same
     // source this many times (resuming from the partial file) before failing over.
     private static final int MAX_ROUTE_ATTEMPTS = 3;
@@ -68,6 +68,7 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
     private UpdateTransfer transfer;
     private boolean downloading;
     private boolean canceled;
+    private boolean silent;
 
     private Updater() {
     }
@@ -92,6 +93,12 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
         return this;
     }
 
+    // 冷启动后台静默检查：无更新/失败都不弹提示，只有真正有新版本才弹窗。
+    public Updater silent() {
+        this.silent = true;
+        return this;
+    }
+
     public void start(FragmentActivity activity) {
         this.activity = activity;
         if (!Setting.getUpdate()) return;
@@ -102,17 +109,17 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
         try {
             update = fetchUpdate();
             if (update == null || !update.hasManifest()) {
-                App.post(() -> Notify.show(R.string.update_latest));
+                if (!silent) App.post(() -> Notify.show(R.string.update_latest));
                 return;
             }
             if (!update.hasUpdate()) {
-                App.post(() -> Notify.show(update.error != null ? R.string.update_failed : R.string.update_latest));
+                if (!silent) App.post(() -> Notify.show(update.error != null ? R.string.update_failed : R.string.update_latest));
                 return;
             }
             App.post(() -> show(activity, update));
         } catch (Exception e) {
             SpiderDebug.log(e);
-            App.post(() -> Notify.show(R.string.update_failed));
+            if (!silent) App.post(() -> Notify.show(R.string.update_failed));
         }
     }
 
@@ -142,10 +149,10 @@ public class Updater implements UpdateListener, UpdateTransfer.Callback {
         update.apk = object.optString("apk", getFlavor() + ".apk");
         update.size = object.optLong("size");
         update.sha256 = object.optString("sha256");
-        update.cnb = object.optBoolean("cnb", true);
+        update.cnb = object.optBoolean("cnb", false);
         String apk = TextUtils.isEmpty(update.apk) ? getFlavor() + ".apk" : update.apk;
         update.githubUrl = Github.getGithubRelease(fileName(apk));
-        update.cnbUrl = CNB_RELEASE + "/" + fileName(apk);
+        update.cnbUrl = "";
         return update;
     }
 
