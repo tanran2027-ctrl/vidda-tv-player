@@ -51,6 +51,9 @@ jobs:
       - name: Build leanback full arm64 debug APK
         run: ./gradlew :app:assembleLeanbackFullArm64_v8aDebug --no-daemon --stacktrace
 
+      - name: Build leanback lite arm64 debug APK
+        run: ./gradlew :app:assembleLeanbackLiteArm64_v8aDebug --no-daemon --stacktrace
+
       - name: List produced APKs
         run: find app/build/outputs -name "*.apk" -ls
 
