@@ -135,7 +135,7 @@ public class Setting {
     }
 
     public static int getWall() {
-        return Prefers.getInt("wall", WALL_GREEN);
+        return Prefers.getInt("wall", WALL_GRAPHITE_SMOKE);
     }
 
     public static void putWall(int wall) {
