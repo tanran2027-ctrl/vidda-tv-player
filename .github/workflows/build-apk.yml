@@ -38,10 +38,28 @@ jobs:
         with:
           python-version: "3.10"
 
+      - name: Restore fixed keystore
+        env:
+          KS_B64: ${{ secrets.TANRAN_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::缺少 TANRAN_KEYSTORE_B64，无法固定签名"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/keys/tanran.jks"
+          keytool -list -keystore "$RUNNER_TEMP/keys/tanran.jks" \
+            -storepass "${{ secrets.TANRAN_KEYSTORE_PASS }}" | head -4
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
       - name: Build leanback lite arm64 debug APK
+        env:
+          TANRAN_KEYSTORE_PATH: ${{ runner.temp }}/keys/tanran.jks
+          TANRAN_KEYSTORE_PASS: ${{ secrets.TANRAN_KEYSTORE_PASS }}
+          TANRAN_KEY_ALIAS: ${{ secrets.TANRAN_KEY_ALIAS }}
+          TANRAN_KEY_PASS: ${{ secrets.TANRAN_KEY_PASS }}
         run: ./gradlew :app:assembleLeanbackLiteArm64_v8aDebug --no-daemon --stacktrace
 
       - name: List produced APKs
