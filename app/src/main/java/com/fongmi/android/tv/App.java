@@ -100,6 +100,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         Prefers.remove("theme_color");
         Prefers.remove("wall_color");
         Setting.restoreClassicGreenWall();
+        Setting.migrateToCinemaWall();
         Setting.applyLanguage();
         DebugLogStore.restoreEnabled();
         if (DebugLogStore.isEnabled()) {

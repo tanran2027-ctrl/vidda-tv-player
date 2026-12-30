@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 启动窗口：1080p 品牌图整屏铺满（换掉上游 688x384 的 WebHTV 糊图） -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/startup_background" />
     <item>
         <bitmap
             android:gravity="fill"
-            android:src="@drawable/startup_logo" />
+            android:src="@drawable/splash_brand_space" />
     </item>
 </layer-list>

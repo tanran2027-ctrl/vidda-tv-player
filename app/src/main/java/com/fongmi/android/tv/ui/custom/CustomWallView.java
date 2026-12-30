@@ -195,6 +195,10 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
             case Setting.WALL_MIDNIGHT_MOON -> R.drawable.wallpaper_design_34_midnight_moon;
             case Setting.WALL_CYAN_CRYSTAL -> R.drawable.wallpaper_design_35_cyan_crystal;
             case Setting.WALL_LAVENDER_CRYSTAL -> R.drawable.wallpaper_design_36_lavender_crystal;
+            case Setting.WALL_CITY_NIGHT -> R.drawable.wallpaper_design_41_city_night;
+            case Setting.WALL_MOUNTAIN_CLOUD -> R.drawable.wallpaper_design_42_mountain_cloud;
+            case Setting.WALL_LIGHT_WALL -> R.drawable.wallpaper_design_43_light_wall;
+            case Setting.WALL_DEEP_SEA_CINEMA -> R.drawable.wallpaper_design_44_deep_sea_cinema;
             default -> 0;
         };
     }
